@@ -22,4 +22,11 @@ PRODUCT_BRAND := Brillo
 PRODUCT_DEVICE := dragonboard
 
 PRODUCT_PACKAGES += \
+  ledflasher \
   ledservice \
+
+# Install LED Flasher config file for weaved.
+PRODUCT_COPY_FILES += \
+  $(LOCAL_PATH)/weaved.conf:system/etc/weaved/weaved.conf
+
+BOARD_SEPOLICY_DIRS := $(BOARD_SEPOLICY_DIRS) $(LOCAL_PATH)/sepolicy

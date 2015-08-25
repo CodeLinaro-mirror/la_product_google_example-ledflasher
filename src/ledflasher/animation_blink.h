@@ -14,16 +14,21 @@
  * limitations under the License.
  */
 
-#include <unistd.h>
+#ifndef LEDFLASHER_SRC_LEDFLASHER_ANIMATION_BLINK_H_
+#define LEDFLASHER_SRC_LEDFLASHER_ANIMATION_BLINK_H_
 
-#include <base/logging.h>
+#include "animation.h"
 
-int main(int argc __unused, char **argv __unused) {
-    LOG(INFO) << "starting";
-    while (1) {
-        LOG(INFO) << "loop iteration";
-        sleep(5);
-    }
-    LOG(INFO) << "exiting";
-    return 0;
-}
+class AnimationBlink : public Animation {
+ public:
+  AnimationBlink(com::android::LEDService::ServiceProxy* service_proxy,
+                 const base::TimeDelta& duration);
+
+ protected:
+  void DoAnimationStep() override;
+
+ private:
+  size_t on_{true};
+};
+
+#endif  // LEDFLASHER_SRC_LEDFLASHER_ANIMATION_BLINK_H_

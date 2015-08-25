@@ -16,24 +16,51 @@ LOCAL_PATH := $(call my-dir)
 
 include $(CLEAR_VARS)
 LOCAL_MODULE := ledservice
+LOCAL_CPP_EXTENSION := .cc
 LOCAL_REQUIRED_MODULES := init.ledservice.rc
-LOCAL_SRC_FILES := ledservice.cpp
-LOCAL_SHARED_LIBRARIES := libc libbase
-LOCAL_CFLAGS := -Werror
+
+LOCAL_SRC_FILES := \
+	dbus_bindings/dbus-service-config.json \
+	dbus_bindings/com.android.LEDService.Service.dbus-xml \
+	dbus_service.cc \
+	ledservice.cc \
+	ledstatus.cc \
+
+LOCAL_SHARED_LIBRARIES := \
+	libchrome \
+	libchrome-dbus \
+	libchromeos \
+	libchromeos-dbus \
+	libchromeos-stream \
+	libdbus \
+
+LOCAL_C_INCLUDES := external/gtest/include
+LOCAL_CFLAGS := -Wall -Werror -Wno-sign-promo
+LOCAL_RTTI_FLAG := -frtti
+
 include $(BUILD_EXECUTABLE)
 
-ifdef INITRC_TEMPLATE
+include $(CLEAR_VARS)
+LOCAL_MODULE := libledservice-client
+LOCAL_DBUS_PROXY_PREFIX := ledservice
+
+LOCAL_SRC_FILES := \
+	dbus_bindings/dbus-service-config.json \
+	dbus_bindings/com.android.LEDService.Service.dbus-xml \
+
+include $(BUILD_SHARED_LIBRARY)
+
 include $(CLEAR_VARS)
 LOCAL_MODULE := init.ledservice.rc
 LOCAL_MODULE_CLASS := ETC
 LOCAL_MODULE_PATH := $(PRODUCT_OUT)/$(TARGET_COPY_OUT_INITRCD)
+LOCAL_SRC_FILES := $(LOCAL_MODULE)
 
-include $(BUILD_SYSTEM)/base_rules.mk
+include $(BUILD_PREBUILT)
 
-.PHONY: $(LOCAL_BUILT_MODULE)
-$(LOCAL_BUILT_MODULE): my_args := arg1 arg2
-$(LOCAL_BUILT_MODULE): my_groups := inet
-$(LOCAL_BUILT_MODULE): $(INITRC_TEMPLATE)
-	$(call generate-initrc-file,ledservice,$(my_args),\
-		$(my_groups))
-endif
+include $(CLEAR_VARS)
+LOCAL_MODULE := com.android.LEDService.conf
+LOCAL_MODULE_CLASS := ETC
+LOCAL_MODULE_PATH := $(TARGET_OUT_ETC)/dbus-1
+LOCAL_SRC_FILES := etc/dbus-1/com.android.LEDService.conf
+include $(BUILD_PREBUILT)
