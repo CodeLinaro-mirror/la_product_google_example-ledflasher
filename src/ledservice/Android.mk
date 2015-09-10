@@ -17,7 +17,7 @@ LOCAL_PATH := $(call my-dir)
 include $(CLEAR_VARS)
 LOCAL_MODULE := ledservice
 LOCAL_CPP_EXTENSION := .cc
-LOCAL_REQUIRED_MODULES := init.ledservice.rc
+LOCAL_INIT_RC := init.ledservice.rc
 
 LOCAL_SRC_FILES := \
 	dbus_bindings/dbus-service-config.json \
@@ -49,14 +49,6 @@ LOCAL_SRC_FILES := \
 	dbus_bindings/com.android.LEDService.Service.dbus-xml \
 
 include $(BUILD_SHARED_LIBRARY)
-
-include $(CLEAR_VARS)
-LOCAL_MODULE := init.ledservice.rc
-LOCAL_MODULE_CLASS := ETC
-LOCAL_MODULE_PATH := $(PRODUCT_OUT)/$(TARGET_COPY_OUT_INITRCD)
-LOCAL_SRC_FILES := $(LOCAL_MODULE)
-
-include $(BUILD_PREBUILT)
 
 include $(CLEAR_VARS)
 LOCAL_MODULE := com.android.LEDService.conf

@@ -17,8 +17,8 @@ LOCAL_PATH := $(call my-dir)
 include $(CLEAR_VARS)
 LOCAL_MODULE := ledflasher
 LOCAL_CPP_EXTENSION := .cc
+LOCAL_INIT_RC := init.ledflasher.rc
 LOCAL_REQUIRED_MODULES := \
-	init.ledflasher.rc \
 	ledflasher.json \
 	ledflasher.schema.json \
 
@@ -43,14 +43,6 @@ LOCAL_CFLAGS := -Wall -Werror -Wno-sign-promo
 LOCAL_RTTI_FLAG := -frtti
 
 include $(BUILD_EXECUTABLE)
-
-include $(CLEAR_VARS)
-LOCAL_MODULE := init.ledflasher.rc
-LOCAL_MODULE_CLASS := ETC
-LOCAL_MODULE_PATH := $(PRODUCT_OUT)/$(TARGET_COPY_OUT_INITRCD)
-LOCAL_SRC_FILES := $(LOCAL_MODULE)
-
-include $(BUILD_PREBUILT)
 
 # Weave schema files
 # ========================================================
