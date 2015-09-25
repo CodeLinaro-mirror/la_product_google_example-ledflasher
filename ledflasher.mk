@@ -35,4 +35,4 @@ BOARD_SEPOLICY_DIRS := $(BOARD_SEPOLICY_DIRS) $(LOCAL_PATH)/sepolicy
 # * ro.product.build_target_id is the id of this project, used by the backends
 #   to route metrics/crash reports to the right customer.
 PRODUCT_PROPERTY_OVERRIDES += \
-  ro.product.build_target_id=1e907a50-b09f-4910-a73f-37cd18a4007b \
+  ro.product.product_id=developer-boards:brillo-starter-board-qualcomm \
