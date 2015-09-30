@@ -17,7 +17,7 @@ LOCAL_PATH := $(call my-dir)
 include $(CLEAR_VARS)
 LOCAL_MODULE := ledflasher
 LOCAL_CPP_EXTENSION := .cc
-LOCAL_INIT_RC := init.ledflasher.rc
+LOCAL_INIT_RC := ledflasher.rc
 LOCAL_REQUIRED_MODULES := \
 	ledflasher.json \
 	ledflasher.schema.json \

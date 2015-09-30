@@ -17,7 +17,7 @@ LOCAL_PATH := $(call my-dir)
 include $(CLEAR_VARS)
 LOCAL_MODULE := ledservice
 LOCAL_CPP_EXTENSION := .cc
-LOCAL_INIT_RC := init.ledservice.rc
+LOCAL_INIT_RC := ledservice.rc
 
 LOCAL_SRC_FILES := \
 	dbus_bindings/dbus-service-config.json \
