@@ -122,8 +122,7 @@ void Daemon::OnLEDServiceDisconnected(const dbus::ObjectPath& object_path) {
 }
 
 void Daemon::OnCommand(CommandProxy* command) {
-  // Handle only commands that belong to this daemon's category.
-  if (command->category() != "ledflasher" || command->status() != "queued")
+  if (command->status() != "queued")
     return;
 
   LOG(INFO) << "Command: " << command->name();
