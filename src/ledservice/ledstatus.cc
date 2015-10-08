@@ -31,9 +31,14 @@ namespace {
 
 chromeos::StreamPtr GetLEDDataStream(size_t index, bool write) {
   CHECK(index < LedStatus::num_leds);
-  base::FilePath dev_path{
-      base::StringPrintf("/sys/class/leds/led%" PRIuS "/brightness",
-                         index + 1)};
+  std::string led_path;
+  if( index == 3 ) {
+      led_path = "/sys/class/leds/boot/brightness";
+  } else {
+      led_path = base::StringPrintf("/sys/class/leds/led%" PRIuS "/brightness",
+                                    index + 1);
+  }
+  base::FilePath dev_path{led_path};
   auto access_mode = chromeos::stream_utils::MakeAccessMode(!write, write);
   return chromeos::FileStream::Open(
       dev_path, access_mode, chromeos::FileStream::Disposition::OPEN_EXISTING,

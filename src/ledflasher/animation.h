@@ -39,7 +39,7 @@ class Animation {
       const std::string& type,
       const base::TimeDelta& duration);
 
-  static const size_t num_leds = 3;
+  static const size_t num_leds = 4;
 
  protected:
   virtual void DoAnimationStep() = 0;

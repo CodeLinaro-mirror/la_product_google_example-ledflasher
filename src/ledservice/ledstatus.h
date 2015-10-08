@@ -29,7 +29,7 @@ class LedStatus final {
   bool IsLedOn(size_t index) const;
   void SetLedStatus(size_t index, bool on);
 
-  static const size_t num_leds = 3;
+  static const size_t num_leds = 4;
 
  private:
 
