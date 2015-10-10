@@ -36,7 +36,7 @@ LOCAL_SHARED_LIBRARIES := \
 	libchromeos-stream \
 	libdbus \
 	libledservice-client \
-	libweaved-client \
+	libweaved \
 
 LOCAL_C_INCLUDES := external/gtest/include
 LOCAL_CFLAGS := -Wall -Werror -Wno-sign-promo
