@@ -122,7 +122,7 @@ void Daemon::OnLEDServiceDisconnected(const dbus::ObjectPath& object_path) {
 }
 
 void Daemon::OnCommand(CommandProxy* command) {
-  if (command->status() != "queued")
+  if (command->state() != "queued")
     return;
 
   LOG(INFO) << "Command: " << command->name();
@@ -139,14 +139,19 @@ void Daemon::OnSet(CommandProxy* command) {
   int index = GetParameter<int>(command->parameters(), "_led");
   CHECK(index > 0);
   bool on = GetParameter<bool>(command->parameters(), "_on");
-  if (!led_service_ || !led_service_->SetLED(index - 1, on, nullptr)) {
-    CHECK(command->Abort(nullptr));
+  if (!led_service_) {
+    CHECK(command->Abort("system_error", "ledservice unavailable", nullptr));
+    return;
+  }
+  chromeos::ErrorPtr error;
+  if (!led_service_->SetLED(index - 1, on, &error)) {
+    CHECK(command->Abort(error->GetCode(), error->GetMessage(), nullptr));
     return;
   }
   animation_.reset();
   status_ = "idle";
   NotifyDeviceStateChanged();
-  CHECK(command->Done(nullptr));
+  CHECK(command->Complete({}, nullptr));
 }
 
 void Daemon::OnToggle(CommandProxy* command) {
@@ -154,16 +159,20 @@ void Daemon::OnToggle(CommandProxy* command) {
   CHECK(index > 0);
   index--;
   bool on = false;
-  if (!led_service_ ||
-      !led_service_->GetLED(index, &on, nullptr) ||
-      !led_service_->SetLED(index, !on, nullptr)) {
-    CHECK(command->Abort(nullptr));
+  if (!led_service_) {
+    CHECK(command->Abort("system_error", "ledservice unavailable", nullptr));
+    return;
+  }
+  chromeos::ErrorPtr error;
+  if(!led_service_->GetLED(index, &on, &error) ||
+     !led_service_->SetLED(index, !on, &error)) {
+    CHECK(command->Abort(error->GetCode(), error->GetMessage(), nullptr));
     return;
   }
   animation_.reset();
   status_ = "idle";
   NotifyDeviceStateChanged();
-  CHECK(command->Done(nullptr));
+  CHECK(command->Complete({}, nullptr));
 }
 
 void Daemon::OnAnimate(CommandProxy* command) {
@@ -181,7 +190,7 @@ void Daemon::OnAnimate(CommandProxy* command) {
     status_ = "idle";
   }
   NotifyDeviceStateChanged();
-  CHECK(command->Done(nullptr));
+  CHECK(command->Complete({}, nullptr));
 }
 
 void Daemon::UpdateDeviceState(ManagerProxy* manager) {
