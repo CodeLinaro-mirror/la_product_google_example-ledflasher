@@ -27,9 +27,9 @@
 class DBusService final : public com::android::LEDService::ServiceInterface {
  public:
   explicit DBusService(
-      chromeos::dbus_utils::ExportedObjectManager* object_manager);
+      brillo::dbus_utils::ExportedObjectManager* object_manager);
 
-  void Start(chromeos::dbus_utils::AsyncEventSequencer* sequencer);
+  void Start(brillo::dbus_utils::AsyncEventSequencer* sequencer);
 
  private:
   void SetLED(int32_t led, bool on) override;
@@ -37,7 +37,7 @@ class DBusService final : public com::android::LEDService::ServiceInterface {
   std::vector<bool> GetAllLEDs() override;
 
   com::android::LEDService::ServiceAdaptor dbus_adaptor_{this};
-  chromeos::dbus_utils::DBusObject dbus_object_;
+  brillo::dbus_utils::DBusObject dbus_object_;
   LedStatus leds_;
 
   DISALLOW_COPY_AND_ASSIGN(DBusService);
