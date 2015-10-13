@@ -20,12 +20,12 @@
 #include <base/bind.h>
 #include <base/command_line.h>
 #include <base/macros.h>
-#include <chromeos/daemons/dbus_daemon.h>
-#include <chromeos/syslog_logging.h>
+#include <brillo/daemons/dbus_daemon.h>
+#include <brillo/syslog_logging.h>
 
 #include "dbus_service.h"
 
-using chromeos::dbus_utils::AsyncEventSequencer;
+using brillo::dbus_utils::AsyncEventSequencer;
 
 namespace {
 
@@ -34,7 +34,7 @@ const char kRootServicePath[] = "/com/android/LEDService";
 
 }  // anonymous namespace
 
-class Daemon final : public chromeos::DBusServiceDaemon {
+class Daemon final : public brillo::DBusServiceDaemon {
  public:
   Daemon() : DBusServiceDaemon(kServiceName, kRootServicePath) {}
 
@@ -52,8 +52,7 @@ class Daemon final : public chromeos::DBusServiceDaemon {
 
 int main(int argc, char* argv[]) {
   base::CommandLine::Init(argc, argv);
-  chromeos::InitLog(chromeos::kLogToSyslog |
-                    chromeos::kLogHeader);
+  brillo::InitLog(brillo::kLogToSyslog | brillo::kLogHeader);
   Daemon daemon;
   return daemon.Run();
 }

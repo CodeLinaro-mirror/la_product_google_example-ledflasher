@@ -17,12 +17,12 @@
 #include "dbus_service.h"
 
 DBusService::DBusService(
-    chromeos::dbus_utils::ExportedObjectManager* object_manager)
+    brillo::dbus_utils::ExportedObjectManager* object_manager)
     : dbus_object_(object_manager, object_manager->GetBus(),
                    com::android::LEDService::ServiceAdaptor::GetObjectPath()) {
 }
 
-void DBusService::Start(chromeos::dbus_utils::AsyncEventSequencer* sequencer) {
+void DBusService::Start(brillo::dbus_utils::AsyncEventSequencer* sequencer) {
   dbus_adaptor_.RegisterWithDBusObject(&dbus_object_);
   dbus_object_.RegisterAsync(
       sequencer->GetHandler("DBusService::Start failed", true));

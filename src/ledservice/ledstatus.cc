@@ -24,12 +24,12 @@
 #include <base/strings/stringprintf.h>
 #include <base/strings/string_number_conversions.h>
 #include <base/strings/string_util.h>
-#include <chromeos/streams/file_stream.h>
-#include <chromeos/streams/stream_utils.h>
+#include <brillo/streams/file_stream.h>
+#include <brillo/streams/stream_utils.h>
 
 namespace {
 
-chromeos::StreamPtr GetLEDDataStream(size_t index, bool write) {
+brillo::StreamPtr GetLEDDataStream(size_t index, bool write) {
   CHECK(index < LedStatus::num_leds);
   std::string led_path;
   if( index == 3 ) {
@@ -39,9 +39,9 @@ chromeos::StreamPtr GetLEDDataStream(size_t index, bool write) {
                                     index + 1);
   }
   base::FilePath dev_path{led_path};
-  auto access_mode = chromeos::stream_utils::MakeAccessMode(!write, write);
-  return chromeos::FileStream::Open(
-      dev_path, access_mode, chromeos::FileStream::Disposition::OPEN_EXISTING,
+  auto access_mode = brillo::stream_utils::MakeAccessMode(!write, write);
+  return brillo::FileStream::Open(
+      dev_path, access_mode, brillo::FileStream::Disposition::OPEN_EXISTING,
       nullptr);
 }
 
@@ -55,7 +55,7 @@ std::vector<bool> LedStatus::GetStatus() const {
 }
 
 bool LedStatus::IsLedOn(size_t index) const {
-  chromeos::StreamPtr stream = GetLEDDataStream(index, false);
+  brillo::StreamPtr stream = GetLEDDataStream(index, false);
   if (!stream)
     return false;
 
@@ -75,7 +75,7 @@ bool LedStatus::IsLedOn(size_t index) const {
 }
 
 void LedStatus::SetLedStatus(size_t index, bool on) {
-  chromeos::StreamPtr stream = GetLEDDataStream(index, true);
+  brillo::StreamPtr stream = GetLEDDataStream(index, true);
   if (!stream)
     return;
 

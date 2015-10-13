@@ -20,8 +20,8 @@
 #include <base/bind.h>
 #include <base/command_line.h>
 #include <base/macros.h>
-#include <chromeos/daemons/dbus_daemon.h>
-#include <chromeos/syslog_logging.h>
+#include <brillo/daemons/dbus_daemon.h>
+#include <brillo/syslog_logging.h>
 #include <libweaved/device.h>
 
 #include "animation.h"
@@ -29,7 +29,7 @@
 
 using com::android::LEDService::ServiceProxy;
 
-class Daemon final : public chromeos::DBusDaemon {
+class Daemon final : public brillo::DBusDaemon {
  public:
   Daemon() = default;
 
@@ -67,7 +67,7 @@ class Daemon final : public chromeos::DBusDaemon {
 };
 
 int Daemon::OnInit() {
-  int return_code = chromeos::DBusDaemon::OnInit();
+  int return_code = brillo::DBusDaemon::OnInit();
   if (return_code != EX_OK)
     return return_code;
 
@@ -116,7 +116,7 @@ void Daemon::OnSet(const std::weak_ptr<weaved::Command>& cmd) {
   int index = command->GetParameter<int>("_led");
   CHECK_GT(index, 0);
   bool on = command->GetParameter<bool>("_on");
-  chromeos::ErrorPtr error;
+  brillo::ErrorPtr error;
   if (!led_service_->SetLED(index - 1, on, &error)) {
     CHECK(command->Abort(error->GetCode(), error->GetMessage(), nullptr));
     return;
@@ -141,7 +141,7 @@ void Daemon::OnToggle(const std::weak_ptr<weaved::Command>& cmd) {
   CHECK_GT(index, 0);
   index--;
   bool on = false;
-  chromeos::ErrorPtr error;
+  brillo::ErrorPtr error;
   if(!led_service_->GetLED(index, &on, &error) ||
      !led_service_->SetLED(index, !on, &error)) {
     CHECK(command->Abort(error->GetCode(), error->GetMessage(), nullptr));
@@ -185,7 +185,7 @@ void Daemon::UpdateDeviceState() {
   if (!led_service_->GetAllLEDs(&leds, nullptr))
     return;
 
-  chromeos::VariantDictionary state_change{
+  brillo::VariantDictionary state_change{
     {"_ledflasher._status", status_},
     {"_ledflasher._leds", leds},
   };
@@ -194,8 +194,7 @@ void Daemon::UpdateDeviceState() {
 
 int main(int argc, char* argv[]) {
   base::CommandLine::Init(argc, argv);
-  chromeos::InitLog(chromeos::kLogToSyslog |
-                    chromeos::kLogHeader);
+  brillo::InitLog(brillo::kLogToSyslog | brillo::kLogHeader);
   Daemon daemon;
   return daemon.Run();
 }
