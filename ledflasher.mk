@@ -31,10 +31,10 @@ PRODUCT_COPY_FILES += \
 
 BOARD_SEPOLICY_DIRS := $(BOARD_SEPOLICY_DIRS) $(LOCAL_PATH)/sepolicy
 
+# Set the product_id, which is used by the backends to route
+# metrics/crash reports to the right customer.
 BRILLO_PRODUCT_ID := developer-boards:brillo-starter-board-qualcomm
 
 # Adds some product specific properties.
-# * ro.product.build_target_id is the id of this project, used by the backends
-#   to route metrics/crash reports to the right customer.
 PRODUCT_PROPERTY_OVERRIDES += \
   crash_reporter.server=https://clients2.google.com/bc/report \
