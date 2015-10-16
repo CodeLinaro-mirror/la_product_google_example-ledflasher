@@ -35,6 +35,5 @@ BOARD_SEPOLICY_DIRS := $(BOARD_SEPOLICY_DIRS) $(LOCAL_PATH)/sepolicy
 # metrics/crash reports to the right customer.
 BRILLO_PRODUCT_ID := developer-boards:brillo-starter-board-qualcomm
 
-# Adds some product specific properties.
-PRODUCT_PROPERTY_OVERRIDES += \
-  crash_reporter.server=https://clients2.google.com/bc/report \
+# Set the crash server URL.
+BRILLO_CRASH_SERVER := https://clients2.google.com/bc/report
