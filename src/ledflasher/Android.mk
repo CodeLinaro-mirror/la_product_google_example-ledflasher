@@ -16,17 +16,16 @@ LOCAL_PATH := $(call my-dir)
 
 include $(CLEAR_VARS)
 LOCAL_MODULE := ledflasher
-LOCAL_CPP_EXTENSION := .cc
 LOCAL_INIT_RC := ledflasher.rc
 LOCAL_REQUIRED_MODULES := \
 	ledflasher.json \
 	ledflasher.schema.json \
 
 LOCAL_SRC_FILES := \
-	animation.cc \
-	animation_blink.cc \
-	animation_marquee.cc \
-	ledflasher.cc \
+	animation.cpp \
+	animation_blink.cpp \
+	animation_marquee.cpp \
+	ledflasher.cpp \
 
 LOCAL_SHARED_LIBRARIES := \
 	libchrome \
