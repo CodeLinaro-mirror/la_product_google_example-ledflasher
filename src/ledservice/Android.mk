@@ -26,11 +26,11 @@ LOCAL_SRC_FILES := \
 	ledstatus.cpp \
 
 LOCAL_SHARED_LIBRARIES := \
+	libbrillo \
+	libbrillo-dbus \
+	libbrillo-stream \
 	libchrome \
 	libchrome-dbus \
-	libchromeos \
-	libchromeos-dbus \
-	libchromeos-stream \
 	libdbus \
 
 LOCAL_C_INCLUDES := external/gtest/include

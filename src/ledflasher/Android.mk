@@ -28,11 +28,11 @@ LOCAL_SRC_FILES := \
 	ledflasher.cpp \
 
 LOCAL_SHARED_LIBRARIES := \
+	libbrillo \
+	libbrillo-dbus \
+	libbrillo-stream \
 	libchrome \
 	libchrome-dbus \
-	libchromeos \
-	libchromeos-dbus \
-	libchromeos-stream \
 	libdbus \
 	libledservice-client \
 	libweaved \
