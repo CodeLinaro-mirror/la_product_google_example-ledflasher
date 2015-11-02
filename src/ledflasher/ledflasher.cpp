@@ -189,7 +189,9 @@ void Daemon::UpdateDeviceState() {
     {"_ledflasher._status", status_},
     {"_ledflasher._leds", leds},
   };
-  CHECK(device_->SetStateProperties(state_change, nullptr));
+  // TODO: Come up with a design for ledflasher.cpp such that this call never
+  // fails.
+  device_->SetStateProperties(state_change, nullptr);
 }
 
 int main(int argc, char* argv[]) {
