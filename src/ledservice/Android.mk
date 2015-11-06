@@ -32,9 +32,11 @@ LOCAL_SHARED_LIBRARIES := \
 	libchrome \
 	libchrome-dbus \
 	libdbus \
+	libhardware \
+	libutils \
 
 LOCAL_C_INCLUDES := external/gtest/include
-LOCAL_CFLAGS := -Wall -Werror -Wno-sign-promo
+LOCAL_CFLAGS := -Wall -Werror -Wno-sign-promo -Wno-missing-field-initializers
 LOCAL_RTTI_FLAG := -frtti
 
 include $(BUILD_EXECUTABLE)
