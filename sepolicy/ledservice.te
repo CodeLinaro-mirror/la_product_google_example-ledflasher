@@ -5,4 +5,5 @@ type ledservice_exec, exec_type, file_type;
 brillo_domain(ledservice)
 allow_crash_reporter(ledservice)
 
-allow ledservice sysfs:file write;
+allow ledservice sysfs:file rw_file_perms;
+allow ledservice sysfs:lnk_file read;
