@@ -1,9 +1,14 @@
 {
   "_ledflasher": {
     "_status": {
-      "enum": ["idle", "animating"],
-      "default": "idle"
+      "enum": {
+        "type": "string",
+        "enum": [ "idle", "animating" ]
+      }
     },
-    "_leds": {"items": "boolean"}
+    "_leds": {
+      "type": "array",
+      "items": { "type": "boolean" }
+    }
   }
 }

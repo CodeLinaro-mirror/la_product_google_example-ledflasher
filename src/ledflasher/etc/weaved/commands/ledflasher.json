@@ -1,20 +1,38 @@
 {
   "_ledflasher": {
     "_set": {
+      "minimalRole": "user",
       "parameters": {
-        "_led": {"minimum": 1, "maximum": 4},
-        "_on": "boolean"
+        "_led": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "_on": {"type": "boolean"}
       }
     },
     "_toggle": {
+      "minimalRole": "user",
       "parameters": {
-        "_led": {"minimum": 1, "maximum": 4}
+        "_led": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        }
       }
     },
     "_animate": {
+      "minimalRole": "user",
       "parameters": {
-        "_duration": {"minimum": 0.1, "maximum": 100.0},
-        "_type": ["none", "marquee_left", "marquee_right", "blink"]
+        "_duration": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 100.0
+        },
+        "_type": {
+          "type": "string",
+          "enum": ["none", "marquee_left", "marquee_right", "blink"]
+        }
       }
     }
   }
