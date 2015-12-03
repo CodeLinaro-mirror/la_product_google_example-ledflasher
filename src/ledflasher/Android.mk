@@ -38,7 +38,7 @@ LOCAL_SHARED_LIBRARIES := \
 	libweaved \
 
 LOCAL_C_INCLUDES := external/gtest/include
-LOCAL_CFLAGS := -Wall -Werror -Wno-sign-promo
+LOCAL_CFLAGS := -Wall -Werror -Wno-sign-promo -Wno-error=unused-parameter
 LOCAL_RTTI_FLAG := -frtti
 
 include $(BUILD_EXECUTABLE)
