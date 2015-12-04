@@ -109,6 +109,9 @@ std::vector<bool> LedStatus::GetStatus() const {
 }
 
 bool LedStatus::IsLedOn(size_t index) const {
+  if (lights_hal_)
+    return hal_led_status_[index];
+
   brillo::StreamPtr stream = GetLEDDataStream(index, false);
   if (!stream)
     return false;
