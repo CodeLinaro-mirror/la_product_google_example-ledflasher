@@ -29,6 +29,10 @@
 
 using com::android::LEDService::ServiceProxyInterface;
 
+namespace {
+const char kWeaveComponent[] = "ledflasher";
+}  // anonymous namespace
+
 class Daemon final : public brillo::DBusDaemon {
  public:
   Daemon() = default;
@@ -73,13 +77,17 @@ int Daemon::OnInit() {
 
   device_ = weaved::Device::CreateInstance(
       bus_, base::Bind(&Daemon::UpdateDeviceState, base::Unretained(this)));
+  device_->AddComponent(kWeaveComponent, {"_ledflasher"});
   device_->AddCommandHandler(
+      kWeaveComponent,
       "_ledflasher._set",
       base::Bind(&Daemon::OnSet, base::Unretained(this)));
   device_->AddCommandHandler(
+      kWeaveComponent,
       "_ledflasher._toggle",
       base::Bind(&Daemon::OnToggle, base::Unretained(this)));
   device_->AddCommandHandler(
+      kWeaveComponent,
       "_ledflasher._animate",
       base::Bind(&Daemon::OnAnimate, base::Unretained(this)));
 
@@ -201,7 +209,7 @@ void Daemon::UpdateDeviceState() {
   };
   // TODO: Come up with a design for ledflasher.cpp such that this call never
   // fails.
-  device_->SetStateProperties(state_change, nullptr);
+  device_->SetStateProperties(kWeaveComponent, state_change, nullptr);
 }
 
 int main(int argc, char* argv[]) {
