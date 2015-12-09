@@ -21,8 +21,9 @@
 #include <base/bind.h>
 #include <base/message_loop/message_loop.h>
 
-Animation::Animation(com::android::LEDService::ServiceProxy* service_proxy,
-                     const base::TimeDelta& step_duration)
+Animation::Animation(
+    com::android::LEDService::ServiceProxyInterface* service_proxy,
+    const base::TimeDelta& step_duration)
   : service_proxy_{service_proxy}, step_duration_{step_duration} {
 }
 
@@ -54,7 +55,7 @@ void Animation::SetAllLEDs(bool on) {
 }
 
 std::unique_ptr<Animation> Animation::Create(
-    com::android::LEDService::ServiceProxy* service_proxy,
+    com::android::LEDService::ServiceProxyInterface* service_proxy,
     const std::string& type,
     const base::TimeDelta& duration) {
   std::unique_ptr<Animation> animation;

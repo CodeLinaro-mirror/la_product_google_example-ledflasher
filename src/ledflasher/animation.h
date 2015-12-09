@@ -27,7 +27,7 @@
 
 class Animation {
  public:
-  Animation(com::android::LEDService::ServiceProxy* service_proxy,
+  Animation(com::android::LEDService::ServiceProxyInterface* service_proxy,
             const base::TimeDelta& step_duration);
   virtual ~Animation() = default;
 
@@ -35,7 +35,7 @@ class Animation {
   void Stop();
 
   static std::unique_ptr<Animation> Create(
-      com::android::LEDService::ServiceProxy* service_proxy,
+      com::android::LEDService::ServiceProxyInterface* service_proxy,
       const std::string& type,
       const base::TimeDelta& duration);
 
@@ -49,7 +49,7 @@ class Animation {
   void SetAllLEDs(bool on);
 
  private:
-  com::android::LEDService::ServiceProxy* service_proxy_;
+  com::android::LEDService::ServiceProxyInterface* service_proxy_;
   base::TimeDelta step_duration_;
 
   base::WeakPtrFactory<Animation> weak_ptr_factory_{this};

@@ -17,7 +17,7 @@
 #include "animation_marquee.h"
 
 AnimationMarquee::AnimationMarquee(
-    com::android::LEDService::ServiceProxy* service_proxy,
+    com::android::LEDService::ServiceProxyInterface* service_proxy,
     const base::TimeDelta& duration,
     Direction direction)
   : Animation{service_proxy, duration / num_leds}, direction_{direction} {

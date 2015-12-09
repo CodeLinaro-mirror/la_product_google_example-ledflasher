@@ -21,7 +21,7 @@
 
 class AnimationBlink : public Animation {
  public:
-  AnimationBlink(com::android::LEDService::ServiceProxy* service_proxy,
+  AnimationBlink(com::android::LEDService::ServiceProxyInterface* service_proxy,
                  const base::TimeDelta& duration);
 
  protected:

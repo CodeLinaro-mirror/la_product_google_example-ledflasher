@@ -27,7 +27,7 @@
 #include "animation.h"
 #include "ledservice/dbus-proxies.h"
 
-using com::android::LEDService::ServiceProxy;
+using com::android::LEDService::ServiceProxyInterface;
 
 class Daemon final : public brillo::DBusDaemon {
  public:
@@ -37,7 +37,7 @@ class Daemon final : public brillo::DBusDaemon {
   int OnInit() override;
 
  private:
-  void OnLEDServiceConnected(ServiceProxy* service);
+  void OnLEDServiceConnected(ServiceProxyInterface* service);
   void OnLEDServiceDisconnected(const dbus::ObjectPath& object_path);
 
   // Particular command handlers for various commands.
@@ -58,7 +58,7 @@ class Daemon final : public brillo::DBusDaemon {
   std::string status_{"idle"};
 
   // LED service interface.
-  ServiceProxy* led_service_{nullptr};
+  ServiceProxyInterface* led_service_{nullptr};
 
   // Current animation;
   std::unique_ptr<Animation> animation_;
@@ -93,7 +93,7 @@ int Daemon::OnInit() {
   return EX_OK;
 }
 
-void Daemon::OnLEDServiceConnected(ServiceProxy* service) {
+void Daemon::OnLEDServiceConnected(ServiceProxyInterface* service) {
   led_service_ = service;
   UpdateDeviceState();
 }

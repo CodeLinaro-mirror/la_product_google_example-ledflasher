@@ -23,9 +23,10 @@ class AnimationMarquee : public Animation {
  public:
   enum class Direction {Left, Right};
 
-  AnimationMarquee(com::android::LEDService::ServiceProxy* service_proxy,
-                   const base::TimeDelta& duration,
-                   Direction direction);
+  AnimationMarquee(
+      com::android::LEDService::ServiceProxyInterface* service_proxy,
+      const base::TimeDelta& duration,
+      Direction direction);
 
  protected:
   void DoAnimationStep() override;
