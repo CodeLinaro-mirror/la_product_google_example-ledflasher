@@ -80,15 +80,15 @@ int Daemon::OnInit() {
   device_->AddComponent(kWeaveComponent, {"_ledflasher"});
   device_->AddCommandHandler(
       kWeaveComponent,
-      "_ledflasher._set",
+      "_ledflasher.set",
       base::Bind(&Daemon::OnSet, base::Unretained(this)));
   device_->AddCommandHandler(
       kWeaveComponent,
-      "_ledflasher._toggle",
+      "_ledflasher.toggle",
       base::Bind(&Daemon::OnToggle, base::Unretained(this)));
   device_->AddCommandHandler(
       kWeaveComponent,
-      "_ledflasher._animate",
+      "_ledflasher.animate",
       base::Bind(&Daemon::OnAnimate, base::Unretained(this)));
 
   led_object_mgr_.reset(new com::android::LEDService::ObjectManagerProxy{bus_});
@@ -121,12 +121,12 @@ void Daemon::OnSet(const std::weak_ptr<weaved::Command>& cmd) {
     return;
   }
 
-  int index = command->GetParameter<int>("_led");
+  int index = command->GetParameter<int>("led");
   if(index < 1 || index > 4) {
     command->Abort("invalid_parameter", "Invalid parameter value", nullptr);
     return;
   }
-  bool on = command->GetParameter<bool>("_on");
+  bool on = command->GetParameter<bool>("on");
   brillo::ErrorPtr error;
   if (!led_service_->SetLED(index - 1, on, &error)) {
     command->Abort(error->GetCode(), error->GetMessage(), nullptr);
@@ -148,7 +148,7 @@ void Daemon::OnToggle(const std::weak_ptr<weaved::Command>& cmd) {
     return;
   }
 
-  int index = command->GetParameter<int>("_led");
+  int index = command->GetParameter<int>("led");
   if(index < 1 || index > 4) {
     command->Abort("invalid_parameter", "Invalid parameter value", nullptr);
     return;
@@ -177,12 +177,12 @@ void Daemon::OnAnimate(const std::weak_ptr<weaved::Command>& cmd) {
     return;
   }
 
-  double duration = command->GetParameter<double>("_duration");
+  double duration = command->GetParameter<double>("duration");
   if(duration <= 0.0) {
     command->Abort("invalid_parameter", "Invalid parameter value", nullptr);
     return;
   }
-  std::string type = command->GetParameter<std::string>("_type");
+  std::string type = command->GetParameter<std::string>("type");
   animation_ = Animation::Create(led_service_, type,
                                  base::TimeDelta::FromSecondsD(duration));
   if (animation_) {
@@ -204,8 +204,8 @@ void Daemon::UpdateDeviceState() {
     return;
 
   brillo::VariantDictionary state_change{
-    {"_ledflasher._status", status_},
-    {"_ledflasher._leds", leds},
+    {"_ledflasher.status", status_},
+    {"_ledflasher.leds", leds},
   };
   // TODO: Come up with a design for ledflasher.cpp such that this call never
   // fails.
