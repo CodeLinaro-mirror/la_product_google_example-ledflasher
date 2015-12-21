@@ -35,6 +35,7 @@ LOCAL_SHARED_LIBRARIES := \
 	libhardware \
 	libutils \
 
+LOCAL_CLANG := true
 LOCAL_C_INCLUDES := external/gtest/include
 LOCAL_CFLAGS := \
         -Wall \
@@ -42,7 +43,6 @@ LOCAL_CFLAGS := \
         -Wno-sign-promo \
         -Wno-missing-field-initializers \
         -Wno-error=unused-parameter
-LOCAL_RTTI_FLAG := -frtti
 
 include $(BUILD_EXECUTABLE)
 

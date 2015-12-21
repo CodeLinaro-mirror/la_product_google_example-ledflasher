@@ -37,7 +37,7 @@ LOCAL_SHARED_LIBRARIES := \
 
 LOCAL_C_INCLUDES := external/gtest/include
 LOCAL_CFLAGS := -Wall -Werror -Wno-sign-promo -Wno-error=unused-parameter
-LOCAL_RTTI_FLAG := -frtti
+LOCAL_CLANG := true
 
 include $(BUILD_EXECUTABLE)
 
