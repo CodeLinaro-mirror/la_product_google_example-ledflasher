@@ -26,7 +26,9 @@ LOCAL_SRC_FILES := \
 	ledflasher.cpp \
 
 LOCAL_SHARED_LIBRARIES := \
+	libbinder \
 	libbrillo \
+	libbrillo-binder \
 	libbrillo-dbus \
 	libbrillo-stream \
 	libchrome \
