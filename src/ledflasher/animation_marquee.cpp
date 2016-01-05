@@ -17,10 +17,10 @@
 #include "animation_marquee.h"
 
 AnimationMarquee::AnimationMarquee(
-    com::android::LEDService::ServiceProxyInterface* service_proxy,
+    android::sp<brillo::examples::ledflasher::ILEDService> led_service,
     const base::TimeDelta& duration,
     Direction direction)
-  : Animation{service_proxy, duration / num_leds}, direction_{direction} {
+  : Animation{led_service, duration / num_leds}, direction_{direction} {
 }
 
 void AnimationMarquee::DoAnimationStep() {

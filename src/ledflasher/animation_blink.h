@@ -21,8 +21,9 @@
 
 class AnimationBlink : public Animation {
  public:
-  AnimationBlink(com::android::LEDService::ServiceProxyInterface* service_proxy,
-                 const base::TimeDelta& duration);
+  AnimationBlink(
+      android::sp<brillo::examples::ledflasher::ILEDService> led_service,
+      const base::TimeDelta& duration);
 
  protected:
   void DoAnimationStep() override;

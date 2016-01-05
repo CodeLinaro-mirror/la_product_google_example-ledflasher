@@ -27,6 +27,7 @@ LOCAL_SRC_FILES := \
 
 LOCAL_SHARED_LIBRARIES := \
 	libbinder \
+	libbinderwrapper \
 	libbrillo \
 	libbrillo-binder \
 	libbrillo-dbus \
@@ -34,11 +35,14 @@ LOCAL_SHARED_LIBRARIES := \
 	libchrome \
 	libchrome-dbus \
 	libdbus \
-	libledservice-client \
+	libutils \
 	libweaved \
 
+LOCAL_STATIC_LIBRARIES := \
+	libledservice-common \
+
 LOCAL_C_INCLUDES := external/gtest/include
-LOCAL_CFLAGS := -Wall -Werror -Wno-sign-promo -Wno-error=unused-parameter
+LOCAL_CFLAGS := -Wall -Werror
 LOCAL_CLANG := true
 
 include $(BUILD_EXECUTABLE)

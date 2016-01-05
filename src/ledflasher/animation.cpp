@@ -22,9 +22,9 @@
 #include <base/message_loop/message_loop.h>
 
 Animation::Animation(
-    com::android::LEDService::ServiceProxyInterface* service_proxy,
+    android::sp<brillo::examples::ledflasher::ILEDService> led_service,
     const base::TimeDelta& step_duration)
-  : service_proxy_{service_proxy}, step_duration_{step_duration} {
+  : led_service_{led_service}, step_duration_{step_duration} {
 }
 
 void Animation::Start() {
@@ -41,12 +41,12 @@ void Animation::Stop() {
 
 bool Animation::GetLED(size_t index) const {
   bool on = false;
-  service_proxy_->GetLED(index, &on, nullptr);
+  led_service_->getLED(index, &on);
   return on;
 }
 
 void Animation::SetLED(size_t index, bool on) {
-  service_proxy_->SetLED(index, on, nullptr);
+  led_service_->setLED(index, on);
 }
 
 void Animation::SetAllLEDs(bool on) {
@@ -55,17 +55,17 @@ void Animation::SetAllLEDs(bool on) {
 }
 
 std::unique_ptr<Animation> Animation::Create(
-    com::android::LEDService::ServiceProxyInterface* service_proxy,
+    android::sp<brillo::examples::ledflasher::ILEDService> led_service,
     const std::string& type,
     const base::TimeDelta& duration) {
   std::unique_ptr<Animation> animation;
   if (type == "blink") {
-    animation.reset(new AnimationBlink{service_proxy, duration});
+    animation.reset(new AnimationBlink{led_service, duration});
   } else if (type == "marquee_left") {
-    animation.reset(new AnimationMarquee{service_proxy, duration,
+    animation.reset(new AnimationMarquee{led_service, duration,
                                          AnimationMarquee::Direction::Left});
   } else if (type == "marquee_right") {
-    animation.reset(new AnimationMarquee{service_proxy, duration,
+    animation.reset(new AnimationMarquee{led_service, duration,
                                          AnimationMarquee::Direction::Right});
   }
   return animation;

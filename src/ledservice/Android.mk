@@ -19,46 +19,24 @@ LOCAL_MODULE := ledservice
 LOCAL_INIT_RC := ledservice.rc
 
 LOCAL_SRC_FILES := \
-	dbus_bindings/dbus-service-config.json \
-	dbus_bindings/com.android.LEDService.Service.dbus-xml \
-	dbus_service.cpp \
 	ledservice.cpp \
 	ledstatus.cpp \
 
 LOCAL_SHARED_LIBRARIES := \
+	libbinder \
+	libbinderwrapper \
 	libbrillo \
-	libbrillo-dbus \
+	libbrillo-binder \
 	libbrillo-stream \
 	libchrome \
-	libchrome-dbus \
-	libdbus \
 	libhardware \
 	libutils \
 
+LOCAL_STATIC_LIBRARIES := \
+	libledservice-common \
+
 LOCAL_CLANG := true
 LOCAL_C_INCLUDES := external/gtest/include
-LOCAL_CFLAGS := \
-        -Wall \
-        -Werror \
-        -Wno-sign-promo \
-        -Wno-missing-field-initializers \
-        -Wno-error=unused-parameter
+LOCAL_CFLAGS := -Wall -Werror
 
 include $(BUILD_EXECUTABLE)
-
-include $(CLEAR_VARS)
-LOCAL_MODULE := libledservice-client
-LOCAL_DBUS_PROXY_PREFIX := ledservice
-
-LOCAL_SRC_FILES := \
-	dbus_bindings/dbus-service-config.json \
-	dbus_bindings/com.android.LEDService.Service.dbus-xml \
-
-include $(BUILD_SHARED_LIBRARY)
-
-include $(CLEAR_VARS)
-LOCAL_MODULE := com.android.LEDService.conf
-LOCAL_MODULE_CLASS := ETC
-LOCAL_MODULE_PATH := $(TARGET_OUT_ETC)/dbus-1
-LOCAL_SRC_FILES := etc/dbus-1/com.android.LEDService.conf
-include $(BUILD_PREBUILT)

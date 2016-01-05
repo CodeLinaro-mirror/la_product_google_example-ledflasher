@@ -23,11 +23,11 @@
 #include <base/time/time.h>
 #include <base/memory/weak_ptr.h>
 
-#include "ledservice/dbus-proxies.h"
+#include "brillo/examples/ledflasher/ILEDService.h"
 
 class Animation {
  public:
-  Animation(com::android::LEDService::ServiceProxyInterface* service_proxy,
+  Animation(android::sp<brillo::examples::ledflasher::ILEDService> led_service,
             const base::TimeDelta& step_duration);
   virtual ~Animation() = default;
 
@@ -35,7 +35,7 @@ class Animation {
   void Stop();
 
   static std::unique_ptr<Animation> Create(
-      com::android::LEDService::ServiceProxyInterface* service_proxy,
+      android::sp<brillo::examples::ledflasher::ILEDService> led_service,
       const std::string& type,
       const base::TimeDelta& duration);
 
@@ -49,7 +49,7 @@ class Animation {
   void SetAllLEDs(bool on);
 
  private:
-  com::android::LEDService::ServiceProxyInterface* service_proxy_;
+  android::sp<brillo::examples::ledflasher::ILEDService> led_service_;
   base::TimeDelta step_duration_;
 
   base::WeakPtrFactory<Animation> weak_ptr_factory_{this};

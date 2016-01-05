@@ -5,3 +5,6 @@ type ledflasher_exec, exec_type, file_type;
 brillo_domain(ledflasher)
 allow_crash_reporter(ledflasher)
 allow_weave_service(ledflasher)
+
+allow ledflasher example_led_service:service_manager find;
+binder_call(ledflasher, ledservice)

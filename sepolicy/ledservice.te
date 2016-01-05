@@ -8,3 +8,4 @@ allow_crash_reporter(ledservice)
 allow ledservice sysfs:dir r_dir_perms;
 allow ledservice sysfs:file rw_file_perms;
 allow ledservice sysfs:lnk_file read;
+allow ledservice example_led_service:service_manager { add find };

@@ -17,8 +17,8 @@
 #include "animation_blink.h"
 
 AnimationBlink::AnimationBlink(
-    com::android::LEDService::ServiceProxyInterface* service_proxy,
-    const base::TimeDelta& duration) : Animation{service_proxy, duration / 2} {
+    android::sp<brillo::examples::ledflasher::ILEDService> led_service,
+    const base::TimeDelta& duration) : Animation{led_service, duration / 2} {
 }
 
 void AnimationBlink::DoAnimationStep() {

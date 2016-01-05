@@ -24,7 +24,7 @@ class AnimationMarquee : public Animation {
   enum class Direction {Left, Right};
 
   AnimationMarquee(
-      com::android::LEDService::ServiceProxyInterface* service_proxy,
+      android::sp<brillo::examples::ledflasher::ILEDService> led_service,
       const base::TimeDelta& duration,
       Direction direction);
 

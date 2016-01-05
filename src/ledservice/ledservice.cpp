@@ -20,32 +20,56 @@
 #include <base/bind.h>
 #include <base/command_line.h>
 #include <base/macros.h>
-#include <brillo/daemons/dbus_daemon.h>
+#include <binderwrapper/binder_wrapper.h>
+#include <brillo/binder_watcher.h>
+#include <brillo/daemons/daemon.h>
 #include <brillo/syslog_logging.h>
 
-#include "dbus_service.h"
+#include "binder_constants.h"
+#include "brillo/examples/ledflasher/BnLEDService.h"
+#include "ledstatus.h"
 
-using brillo::dbus_utils::AsyncEventSequencer;
-
-namespace {
-
-const char kServiceName[] = "com.android.LEDService";
-const char kRootServicePath[] = "/com/android/LEDService";
-
-}  // anonymous namespace
-
-class Daemon final : public brillo::DBusServiceDaemon {
+class LEDService : public brillo::examples::ledflasher::BnLEDService {
  public:
-  Daemon() : DBusServiceDaemon(kServiceName, kRootServicePath) {}
+  android::binder::Status setLED(int32_t ledIndex, bool on) override {
+    leds_.SetLedStatus(ledIndex, on);
+    return android::binder::Status::ok();
+  }
 
- protected:
-  void RegisterDBusObjectsAsync(AsyncEventSequencer* sequencer) override {
-    led_service_.reset(new DBusService{object_manager_.get()});
-    led_service_->Start(sequencer);
+  android::binder::Status getLED(int32_t ledIndex, bool* on) override {
+    *on = leds_.IsLedOn(ledIndex);
+    return android::binder::Status::ok();
+  }
+
+  android::binder::Status getAllLEDs(std::vector<bool>* leds) override {
+    *leds = leds_.GetStatus();
+    return android::binder::Status::ok();
   }
 
  private:
-  std::unique_ptr<DBusService> led_service_;
+  LedStatus leds_;
+};
+
+class Daemon final : public brillo::Daemon {
+ public:
+  Daemon() = default;
+
+ protected:
+  int OnInit() override {
+    android::BinderWrapper::Create();
+    if (!binder_watcher_.Init())
+      return EX_OSERR;
+
+    led_service_ = new LEDService();
+    android::BinderWrapper::Get()->RegisterService(
+        ledservice::kBinderServiceName,
+        led_service_);
+    return brillo::Daemon::OnInit();
+  }
+
+ private:
+  brillo::BinderWatcher binder_watcher_;
+  android::sp<LEDService> led_service_;
 
   DISALLOW_COPY_AND_ASSIGN(Daemon);
 };
