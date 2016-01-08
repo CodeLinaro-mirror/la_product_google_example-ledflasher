@@ -29,7 +29,7 @@ class Animation {
  public:
   Animation(android::sp<brillo::examples::ledflasher::ILEDService> led_service,
             const base::TimeDelta& step_duration);
-  virtual ~Animation() = default;
+  virtual ~Animation();
 
   void Start();
   void Stop();

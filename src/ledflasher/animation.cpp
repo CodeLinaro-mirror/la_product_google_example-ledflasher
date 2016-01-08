@@ -27,6 +27,10 @@ Animation::Animation(
   : led_service_{led_service}, step_duration_{step_duration} {
 }
 
+Animation::~Animation() {
+  SetAllLEDs(false);
+}
+
 void Animation::Start() {
   DoAnimationStep();
   base::MessageLoop::current()->PostDelayedTask(
