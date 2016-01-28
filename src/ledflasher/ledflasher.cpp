@@ -274,10 +274,9 @@ void Daemon::UpdateDeviceState() {
   if (!weave_service)
     return;
 
-  brillo::VariantDictionary state_change{
-    {"_ledflasher.status", status_},
-    {"_ledflasher.leds", leds},
-  };
+  base::DictionaryValue state_change;
+  state_change.SetString("_ledflasher.status", status_);
+  state_change.Set("_ledflasher.leds", brillo::ToValue(leds).release());
   weave_service->SetStateProperties(kWeaveComponent, state_change, nullptr);
 }
 

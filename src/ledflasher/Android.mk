@@ -30,11 +30,8 @@ LOCAL_SHARED_LIBRARIES := \
 	libbinderwrapper \
 	libbrillo \
 	libbrillo-binder \
-	libbrillo-dbus \
 	libbrillo-stream \
 	libchrome \
-	libchrome-dbus \
-	libdbus \
 	libutils \
 	libweaved \
 
