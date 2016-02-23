@@ -17,7 +17,10 @@
 package brillo.examples.ledflasher;
 
 interface ILEDService {
+  int getLEDCount();
   void setLED(int ledIndex, boolean on);
   boolean getLED(int ledIndex);
   boolean[] getAllLEDs();
+  String[] getAllLEDNames();
+  void setAllLEDs(boolean on);
 }

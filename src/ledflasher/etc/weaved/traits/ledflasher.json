@@ -1,27 +1,6 @@
 {
   "_ledflasher": {
     "commands": {
-      "set": {
-        "minimalRole": "user",
-        "parameters": {
-          "led": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 4
-          },
-          "on": { "type": "boolean" }
-        }
-      },
-      "toggle": {
-        "minimalRole": "user",
-        "parameters": {
-          "led": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 4
-          }
-        }
-      },
       "animate": {
         "minimalRole": "user",
         "parameters": {
@@ -41,10 +20,34 @@
       "status": {
         "type": "string",
         "enum": [ "idle", "animating" ]
-      },
-      "leds": {
-        "type": "array",
-        "items": { "type": "boolean" }
+      }
+    }
+  },
+  "onOff": {
+    "commands": {
+      "setConfig": {
+        "minimalRole": "user",
+        "parameters": {
+          "state": {
+            "type": "string",
+            "enum": [ "on", "off" ]
+          }
+        }
+      }
+    },
+    "state": {
+      "state": {
+        "isRequired": true,
+        "type": "string",
+        "enum": [ "on", "off" ]
+      }
+    }
+  },
+  "_ledInfo": {
+    "state": {
+      "name": {
+        "isRequired": true,
+        "type": "string"
       }
     }
   }

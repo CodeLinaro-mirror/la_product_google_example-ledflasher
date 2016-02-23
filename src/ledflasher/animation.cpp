@@ -25,6 +25,10 @@ Animation::Animation(
     android::sp<brillo::examples::ledflasher::ILEDService> led_service,
     const base::TimeDelta& step_duration)
   : led_service_{led_service}, step_duration_{step_duration} {
+  int led_count;
+  led_service_->getLEDCount(&led_count);
+  num_leds = static_cast<size_t>(led_count);
+  step_duration_ /= num_leds;
 }
 
 Animation::~Animation() {

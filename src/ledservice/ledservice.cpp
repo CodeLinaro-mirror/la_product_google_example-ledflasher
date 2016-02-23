@@ -29,8 +29,15 @@
 #include "brillo/examples/ledflasher/BnLEDService.h"
 #include "ledstatus.h"
 
+using android::String16;
+
 class LEDService : public brillo::examples::ledflasher::BnLEDService {
  public:
+  android::binder::Status getLEDCount(int32_t* count) override {
+    *count = leds_.GetLedCount();
+    return android::binder::Status::ok();
+  }
+
   android::binder::Status setLED(int32_t ledIndex, bool on) override {
     leds_.SetLedStatus(ledIndex, on);
     return android::binder::Status::ok();
@@ -43,6 +50,19 @@ class LEDService : public brillo::examples::ledflasher::BnLEDService {
 
   android::binder::Status getAllLEDs(std::vector<bool>* leds) override {
     *leds = leds_.GetStatus();
+    return android::binder::Status::ok();
+  }
+
+  android::binder::Status getAllLEDNames(std::vector<String16>* leds) override {
+    std::vector<std::string> ledNames = leds_.GetNames();
+    for (const std::string& name : ledNames) {
+      leds->push_back(String16{name.c_str()});
+    }
+    return android::binder::Status::ok();
+  }
+
+  android::binder::Status setAllLEDs(bool on) override {
+    leds_.SetAllLeds(on);
     return android::binder::Status::ok();
   }
 

@@ -17,7 +17,7 @@
 #ifndef LEDFLASHER_SRC_LEDSERVICE_LEDSTATUS_H_
 #define LEDFLASHER_SRC_LEDSERVICE_LEDSTATUS_H_
 
-#include <map>
+#include <string>
 #include <vector>
 
 #include <base/macros.h>
@@ -28,17 +28,17 @@ class LedStatus final {
   LedStatus();
 
   std::vector<bool> GetStatus() const;
+  std::vector<std::string> GetNames() const;
   bool IsLedOn(size_t index) const;
   void SetLedStatus(size_t index, bool on);
-
-  static const size_t num_leds = 4;
+  void SetAllLeds(bool on);
+  size_t GetLedCount() const;
 
  private:
   const hw_module_t* lights_hal_{nullptr};
-  // Maps the lights available to the hal to numbers 1 - 4. It is possible for
-  // multiple numbers to be mapped to the same led on the board.
-  std::map<size_t, std::string> hal_led_map_;
-  // Since the hal doesn't have a way to track the led status, we maintain that
+  // Contains the names of LEDs in the HAL for each of supported LEDs.
+  std::vector<std::string> hal_leds_;
+  // Since the HAL doesn't have a way to track the led status, we maintain that
   // info here.
   std::vector<bool> hal_led_status_;
 
