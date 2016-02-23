@@ -31,11 +31,16 @@
 #include "binder_constants.h"
 #include "brillo/examples/ledflasher/ILEDService.h"
 
+using android::String16;
+
 namespace {
-const char kWeaveComponent[] = "ledflasher";
-const char kWeaveTrait[] = "_ledflasher";
+const char kLedFlasherComponent[] = "ledflasher";
+const char kLedFlasherTrait[] = "_ledflasher";
 const char kBaseComponent[] = "base";
 const char kBaseTrait[] = "base";
+const char kLedComponentPrefix[] = "led";
+const char kOnOffTrait[] = "onOff";
+const char kLedInfoTrait[] = "_ledInfo";
 }  // anonymous namespace
 
 using brillo::examples::ledflasher::ILEDService;
@@ -52,10 +57,10 @@ class Daemon final : public brillo::Daemon {
   void ConnectToLEDService();
   void OnLEDServiceDisconnected();
   void OnPairingInfoChanged(const weaved::Service::PairingInfo* pairing_info);
+  void CreateLedComponentsIfNeeded();
 
   // Particular command handlers for various commands.
-  void OnSet(std::unique_ptr<weaved::Command> command);
-  void OnToggle(std::unique_ptr<weaved::Command> command);
+  void OnSetConfig(size_t led_index, std::unique_ptr<weaved::Command> command);
   void OnAnimate(std::unique_ptr<weaved::Command> command);
   void OnIdentify(std::unique_ptr<weaved::Command> command);
 
@@ -79,6 +84,8 @@ class Daemon final : public brillo::Daemon {
 
   brillo::BinderWatcher binder_watcher_;
   std::unique_ptr<weaved::Service::Subscription> weave_service_subscription_;
+
+  bool led_components_added_{false};
 
   base::WeakPtrFactory<Daemon> weak_ptr_factory_{this};
   DISALLOW_COPY_AND_ASSIGN(Daemon);
@@ -111,15 +118,12 @@ void Daemon::OnWeaveServiceConnected(
   if (!weave_service)
     return;
 
-  weave_service->AddComponent(kWeaveComponent, {kWeaveTrait}, nullptr);
+  weave_service->AddComponent(
+      kLedFlasherComponent, {kLedFlasherTrait}, nullptr);
   weave_service->AddCommandHandler(
-      kWeaveComponent, kWeaveTrait, "set",
-      base::Bind(&Daemon::OnSet, weak_ptr_factory_.GetWeakPtr()));
-  weave_service->AddCommandHandler(
-      kWeaveComponent, kWeaveTrait, "toggle",
-      base::Bind(&Daemon::OnToggle, weak_ptr_factory_.GetWeakPtr()));
-  weave_service->AddCommandHandler(
-      kWeaveComponent, kWeaveTrait, "animate",
+      kLedFlasherComponent,
+      kLedFlasherTrait,
+      "animate",
       base::Bind(&Daemon::OnAnimate, weak_ptr_factory_.GetWeakPtr()));
   weave_service->AddCommandHandler(
       kBaseComponent, kBaseTrait, "identify",
@@ -129,6 +133,8 @@ void Daemon::OnWeaveServiceConnected(
       base::Bind(&Daemon::OnPairingInfoChanged,
                  weak_ptr_factory_.GetWeakPtr()));
 
+  led_components_added_ = false;
+  CreateLedComponentsIfNeeded();
   UpdateDeviceState();
 }
 
@@ -147,7 +153,54 @@ void Daemon::ConnectToLEDService() {
       base::Bind(&Daemon::OnLEDServiceDisconnected,
                  weak_ptr_factory_.GetWeakPtr()));
   led_service_ = android::interface_cast<ILEDService>(binder);
+  CreateLedComponentsIfNeeded();
   UpdateDeviceState();
+}
+
+void Daemon::CreateLedComponentsIfNeeded() {
+  if (led_components_added_ || !led_service_.get())
+    return;
+
+  auto weave_service = weave_service_.lock();
+  if (!weave_service)
+    return;
+
+  std::vector<bool> leds;
+  std::vector<String16> ledNames;
+  if (!led_service_->getAllLEDs(&leds).isOk())
+    return;
+
+  if (!led_service_->getAllLEDNames(&ledNames).isOk())
+    return;
+
+  for (size_t led_index = 0; led_index < leds.size(); led_index++) {
+    std::string led_name = android::String8{ledNames[led_index]}.string();
+    std::string component_name =
+        kLedComponentPrefix + std::to_string(led_index + 1);
+    if (weave_service->AddComponent(
+            component_name, {kOnOffTrait, kLedInfoTrait}, nullptr)) {
+      weave_service->AddCommandHandler(
+          component_name,
+          kOnOffTrait,
+          "setConfig",
+          base::Bind(
+              &Daemon::OnSetConfig, weak_ptr_factory_.GetWeakPtr(), led_index));
+
+      weave_service->SetStateProperty(
+          component_name,
+          kOnOffTrait,
+          "state",
+          *brillo::ToValue(leds[led_index] ? "on" : "off"),
+          nullptr);
+
+      weave_service->SetStateProperty(component_name,
+                                      kLedInfoTrait,
+                                      "name",
+                                      *brillo::ToValue(led_name),
+                                      nullptr);
+    }
+  }
+  led_components_added_ = true;
 }
 
 void Daemon::OnLEDServiceDisconnected() {
@@ -156,52 +209,36 @@ void Daemon::OnLEDServiceDisconnected() {
   ConnectToLEDService();
 }
 
-void Daemon::OnSet(std::unique_ptr<weaved::Command> command) {
+void Daemon::OnSetConfig(size_t led_index,
+                         std::unique_ptr<weaved::Command> command) {
   if (!led_service_.get()) {
     command->Abort("_system_error", "ledservice unavailable", nullptr);
     return;
   }
 
-  int index = command->GetParameter<int>("led");
-  if(index < 1 || index > 4) {
-    command->Abort("_invalid_parameter", "Invalid parameter value", nullptr);
-    return;
-  }
-  bool on = command->GetParameter<bool>("on");
-  android::binder::Status status = led_service_->setLED(index - 1, on);
+  auto state = command->GetParameter<std::string>("state");
+  bool on = (state == "on");
+  android::binder::Status status = led_service_->setLED(led_index, on);
   if (!status.isOk()) {
     command->AbortWithCustomError(status, nullptr);
     return;
   }
-  animation_.reset();
-  status_ = "idle";
-  UpdateDeviceState();
-  command->Complete({}, nullptr);
-}
-
-void Daemon::OnToggle(std::unique_ptr<weaved::Command> command) {
-  if (!led_service_.get()) {
-    command->Abort("_system_error", "ledservice unavailable", nullptr);
-    return;
+  if (animation_) {
+    animation_.reset();
+    status_ = "idle";
+    UpdateDeviceState();
   }
 
-  int index = command->GetParameter<int>("led");
-  if(index < 1 || index > 4) {
-    command->Abort("_invalid_parameter", "Invalid parameter value", nullptr);
-    return;
+  auto weave_service = weave_service_.lock();
+  if (weave_service) {
+    std::string component_name =
+        kLedComponentPrefix + std::to_string(led_index + 1);
+    weave_service->SetStateProperty(component_name,
+                                    kOnOffTrait,
+                                    "state",
+                                    *brillo::ToValue(on ? "on" : "off"),
+                                    nullptr);
   }
-  index--;
-  bool on = false;
-  android::binder::Status status = led_service_->getLED(index, &on);
-  if (status.isOk())
-    status = led_service_->setLED(index, !on);
-  if(!status.isOk()) {
-    command->AbortWithCustomError(status, nullptr);
-    return;
-  }
-  animation_.reset();
-  status_ = "idle";
-  UpdateDeviceState();
   command->Complete({}, nullptr);
 }
 
@@ -263,21 +300,15 @@ void Daemon::StopAnimation() {
 }
 
 void Daemon::UpdateDeviceState() {
-  if (!led_service_.get())
-    return;
-
-  std::vector<bool> leds;
-  if (!led_service_->getAllLEDs(&leds).isOk())
-    return;
-
   auto weave_service = weave_service_.lock();
   if (!weave_service)
     return;
 
-  base::DictionaryValue state_change;
-  state_change.SetString("_ledflasher.status", status_);
-  state_change.Set("_ledflasher.leds", brillo::ToValue(leds).release());
-  weave_service->SetStateProperties(kWeaveComponent, state_change, nullptr);
+  weave_service->SetStateProperty(kLedFlasherComponent,
+                                  kLedFlasherTrait,
+                                  "status",
+                                  *brillo::ToValue(status_),
+                                  nullptr);
 }
 
 int main(int argc, char* argv[]) {

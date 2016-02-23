@@ -20,8 +20,7 @@ AnimationMarquee::AnimationMarquee(
     android::sp<brillo::examples::ledflasher::ILEDService> led_service,
     const base::TimeDelta& duration,
     Direction direction)
-  : Animation{led_service, duration / num_leds}, direction_{direction} {
-}
+    : Animation{led_service, duration}, direction_{direction} {}
 
 void AnimationMarquee::DoAnimationStep() {
   SetAllLEDs(false);

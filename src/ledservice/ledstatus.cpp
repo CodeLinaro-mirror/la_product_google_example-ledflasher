@@ -30,7 +30,6 @@
 namespace {
 
 brillo::StreamPtr GetLEDDataStream(size_t index, bool write) {
-  CHECK(index < LedStatus::num_leds);
   std::string led_path;
   if( index == 3 ) {
       led_path = "/sys/class/leds/boot/brightness";
@@ -48,7 +47,7 @@ brillo::StreamPtr GetLEDDataStream(size_t index, bool write) {
 }  // anonymous namespace
 
 LedStatus::LedStatus() {
-  // Try to open the lights hal.
+  // Try to open the lights HAL.
   int ret = hw_get_module(LIGHTS_HARDWARE_MODULE_ID, &lights_hal_);
   if (ret) {
     LOG(ERROR) << "Failed to load the lights HAL.";
@@ -57,14 +56,12 @@ LedStatus::LedStatus() {
   CHECK(lights_hal_);
   LOG(INFO) << "Loaded lights HAL.";
 
-  // If we can open the hal, then we map each number from 1 - 4 to one of the
-  // leds available on the board. Note, multiple numbers could be mapped to the
-  // same led.
+  // If we can open the HAL, then we map each number to one of the LEDs
+  // available on the board.
   const std::initializer_list<const char*> kLogicalLights = {
     LIGHT_ID_BACKLIGHT, LIGHT_ID_KEYBOARD, LIGHT_ID_BUTTONS, LIGHT_ID_BATTERY,
     LIGHT_ID_NOTIFICATIONS, LIGHT_ID_ATTENTION, LIGHT_ID_BLUETOOTH,
     LIGHT_ID_WIFI};
-  size_t led_index = 0;
   for (const char* light_name : kLogicalLights) {
     light_device_t* light_device = nullptr;
     ret = lights_hal_->methods->open(
@@ -74,41 +71,39 @@ LedStatus::LedStatus() {
     if (ret || !light_device) {
       continue;
     }
-    hal_led_map_.emplace(led_index, light_name);
-    led_index++;
-    if (led_index == num_leds) {
-      // We have already mapped all num_leds LEDs.
-      break;
-    }
+    hal_leds_.push_back(light_name);
+    hal_led_status_.push_back(false);
   }
 
-  // If the size of the map is zero, then the lights hal doesn't have any valid
+  // If the size of the map is zero, then the lights HAL doesn't have any valid
   // leds.
-  if (hal_led_map_.empty()) {
-    LOG(ERROR) << "Unable to open any light devices using the hal.";
+  if (hal_leds_.empty()) {
+    LOG(INFO) << "Unable to open any light devices using the HAL.";
     lights_hal_ = nullptr;
     return;
   }
+}
 
-  // If not all 4 numbers have been mapped, then we map them to the first led
-  // mapped.
-  for (size_t i = hal_led_map_.size(); i < num_leds; i++) {
-    hal_led_map_.emplace(i, hal_led_map_[0]);
-  }
-  hal_led_status_.resize(num_leds);
+size_t LedStatus::GetLedCount() const {
+  return lights_hal_ ? hal_leds_.size() : 1;
 }
 
 std::vector<bool> LedStatus::GetStatus() const {
   if (lights_hal_)
     return hal_led_status_;
 
-  std::vector<bool> leds(num_leds);
-  for (size_t index = 0; index < num_leds; index++)
+  std::vector<bool> leds(GetLedCount());
+  for (size_t index = 0; index < GetLedCount(); index++)
     leds[index] = IsLedOn(index);
   return leds;
 }
 
+std::vector<std::string> LedStatus::GetNames() const {
+  return lights_hal_ ? hal_leds_ : std::vector<std::string>(GetLedCount());
+}
+
 bool LedStatus::IsLedOn(size_t index) const {
+  CHECK(index < GetLedCount());
   if (lights_hal_)
     return hal_led_status_[index];
 
@@ -132,6 +127,7 @@ bool LedStatus::IsLedOn(size_t index) const {
 }
 
 void LedStatus::SetLedStatus(size_t index, bool on) {
+  CHECK(index < GetLedCount());
   if (lights_hal_) {
     light_state_t state = {};
     state.color = on;
@@ -141,23 +137,24 @@ void LedStatus::SetLedStatus(size_t index, bool on) {
     state.brightnessMode = BRIGHTNESS_MODE_USER;
     light_device_t* light_device = nullptr;
     int rc = lights_hal_->methods->open(
-        lights_hal_, hal_led_map_[index].c_str(),
+        lights_hal_,
+        hal_leds_[index].c_str(),
         reinterpret_cast<hw_device_t**>(&light_device));
     if (rc) {
-      LOG(ERROR) << "Unable to open " << hal_led_map_[index];
+      LOG(ERROR) << "Unable to open " << hal_leds_[index];
       return;
     }
     CHECK(light_device);
     rc = light_device->set_light(light_device, &state);
     if (rc) {
-      LOG(ERROR) << "Unable to set " << hal_led_map_[index];
+      LOG(ERROR) << "Unable to set " << hal_leds_[index];
       return;
     }
     hal_led_status_[index] = on;
     light_device->common.close(
         reinterpret_cast<hw_device_t*>(light_device));
     if (rc) {
-      LOG(ERROR) << "Unable to close " << hal_led_map_[index];
+      LOG(ERROR) << "Unable to close " << hal_leds_[index];
       return;
     }
     return;
@@ -169,4 +166,9 @@ void LedStatus::SetLedStatus(size_t index, bool on) {
 
   std::string brightness = on ? "255" : "0";
   stream->WriteAllBlocking(brightness.data(), brightness.size(), nullptr);
+}
+
+void LedStatus::SetAllLeds(bool on) {
+  for (size_t i = 0; i < GetLedCount(); i++)
+    SetLedStatus(i, on);
 }
