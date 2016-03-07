@@ -39,9 +39,9 @@ class Animation {
       const std::string& type,
       const base::TimeDelta& duration);
 
-  static const size_t num_leds = 4;
 
  protected:
+  size_t num_leds;
   virtual void DoAnimationStep() = 0;
 
   bool GetLED(size_t index) const;
