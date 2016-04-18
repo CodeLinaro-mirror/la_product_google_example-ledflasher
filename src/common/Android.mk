@@ -18,6 +18,8 @@ include $(CLEAR_VARS)
 LOCAL_MODULE := libledservice-common
 LOCAL_AIDL_INCLUDES := $(LOCAL_PATH)/aidl
 LOCAL_EXPORT_C_INCLUDE_DIRS := $(LOCAL_PATH)
+LOCAL_EXPORT_SHARED_LIBRARY_HEADERS := libbinder
+LOCAL_SHARED_LIBRARIES := libbinder
 
 LOCAL_SRC_FILES := \
 	aidl/brillo/examples/ledflasher/ILEDService.aidl \
