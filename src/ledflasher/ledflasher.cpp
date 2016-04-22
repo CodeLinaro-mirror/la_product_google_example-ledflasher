@@ -36,8 +36,6 @@ using android::String16;
 namespace {
 const char kLedFlasherComponent[] = "ledflasher";
 const char kLedFlasherTrait[] = "_ledflasher";
-const char kBaseComponent[] = "base";
-const char kBaseTrait[] = "base";
 const char kLedComponentPrefix[] = "led";
 const char kOnOffTrait[] = "onOff";
 const char kLedInfoTrait[] = "_ledInfo";
@@ -62,7 +60,6 @@ class Daemon final : public brillo::Daemon {
   // Particular command handlers for various commands.
   void OnSetConfig(size_t led_index, std::unique_ptr<weaved::Command> command);
   void OnAnimate(std::unique_ptr<weaved::Command> command);
-  void OnIdentify(std::unique_ptr<weaved::Command> command);
 
   // Helper methods to propagate device state changes to Buffet and hence to
   // the cloud server or local clients.
@@ -125,9 +122,6 @@ void Daemon::OnWeaveServiceConnected(
       kLedFlasherTrait,
       "animate",
       base::Bind(&Daemon::OnAnimate, weak_ptr_factory_.GetWeakPtr()));
-  weave_service->AddCommandHandler(
-      kBaseComponent, kBaseTrait, "identify",
-      base::Bind(&Daemon::OnIdentify, weak_ptr_factory_.GetWeakPtr()));
 
   weave_service->SetPairingInfoListener(
       base::Bind(&Daemon::OnPairingInfoChanged,
@@ -256,19 +250,6 @@ void Daemon::OnAnimate(std::unique_ptr<weaved::Command> command) {
   std::string type = command->GetParameter<std::string>("type");
   StartAnimation(type, base::TimeDelta::FromSecondsD(duration));
   command->Complete({}, nullptr);
-}
-
-void Daemon::OnIdentify(std::unique_ptr<weaved::Command> command) {
-  if (!led_service_.get()) {
-    command->Abort("_system_error", "ledservice unavailable", nullptr);
-    return;
-  }
-  StartAnimation("blink", base::TimeDelta::FromMilliseconds(500));
-  command->Complete({}, nullptr);
-
-  brillo::MessageLoop::current()->PostDelayedTask(
-      base::Bind(&Daemon::StopAnimation, weak_ptr_factory_.GetWeakPtr()),
-      base::TimeDelta::FromSeconds(2));
 }
 
 void Daemon::OnPairingInfoChanged(
